@@ -10,7 +10,7 @@ It utilizes multiple modern libraries and APIs to provide a high-performance, im
 DeltaEngine2 uses a modern software stack to provide a high-performance, immersive experience on Windows. Here's what was used:
 
 | Component   | Purpose                 |
-|---------------------------------------|
+|-------------|-------------------------|
 | Win32 API   | Windowing/Input         |
 | DirectX 11  | Graphics                |
 | DirectXMath | High-Speed Math Library |
