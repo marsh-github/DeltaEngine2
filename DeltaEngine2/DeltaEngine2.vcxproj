@@ -142,11 +142,13 @@
     <ClCompile Include="Src\Exceptions\Exceptions.cpp" />
     <ClCompile Include="Src\Logs\Logs.cpp" />
     <ClCompile Include="Src\Source.cpp" />
+    <ClCompile Include="Src\Utils\Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Exceptions\Exceptions.hpp" />
     <ClInclude Include="Src\Logs\Logs.hpp" />
     <ClInclude Include="Src\Source.hpp" />
+    <ClInclude Include="Src\Utils\Utils.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

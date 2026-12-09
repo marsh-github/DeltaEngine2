@@ -14,27 +14,29 @@
 *
 */
 
-LONG WINAPI VectoredHandler(PEXCEPTION_POINTERS ExceptionInfo)
-{
-#ifndef _DEBUG
-	MessageBoxW(NULL, L"An unexpected error occurred and DeltaEngine2 needs to quit.", L"DeltaEngine2", MB_OK | MB_ICONERROR);
-#endif
-	return EXCEPTION_EXECUTE_HANDLER;
-}
-
 int main()
 {
-	PVOID veh = AddVectoredExceptionHandler(1, VectoredHandler);
-	if (!veh)
-	{
-		return 1;
-	}
+	Exceptions::Initialize();
 
-	
-
-	RemoveVectoredExceptionHandler(veh);
-
+	Utils::Cleanup();
 	return 0;
+}
+
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param)
+{
+	switch (msg)
+	{
+	case WM_CLOSE:
+		DestroyWindow(hwnd);
+		return 0;
+
+	case WM_DESTROY:
+		PostQuitMessage(0);
+		return 0;
+
+	default:
+		return DefWindowProcW(hwnd, msg, w_param, l_param);
+	}
 }
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, PSTR, int)
