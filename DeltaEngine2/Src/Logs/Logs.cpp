@@ -57,6 +57,21 @@ namespace
 
 		return log_file_path;
 	}
+
+	std::wstring GetWindowsErrorMessage(DWORD error_code)
+	{
+		LPWSTR message_buffer = nullptr;
+		DWORD size = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, error_code, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<LPWSTR>(&message_buffer), 0, nullptr);
+
+		if (size == 0)
+		{
+			return L"Unknown error";
+		}
+
+		std::wstring message(message_buffer, size);
+		LocalFree(message_buffer);
+		return message;
+	}
 }
 
 namespace Logs
@@ -113,6 +128,43 @@ namespace Logs
 		{
 			CloseHandle(g_log_handle);
 			g_log_handle = INVALID_HANDLE_VALUE;
+		}
+	}
+
+	void Log(std::wstring_view message, std::source_location location = std::source_location::current())
+	{
+		if (g_log_handle == INVALID_HANDLE_VALUE)
+		{
+			return;
+		}
+
+		auto now = std::chrono::system_clock::now();
+		std::wstring timestamp_string = std::format(L"{:%Y-%m-%d %H:%M:%S}", now);
+		std::wstring log_entry = std::format(L"[{}] [{}] [{}:{}] [{}] {}\n", timestamp_string, L"INFO", location.file_name(), location.line(), location.function_name(), message);
+
+		DWORD bytes_written = 0;
+		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size()), &bytes_written, nullptr);
+	}
+
+	void Error(std::wstring_view message, std::optional<DWORD> error_code = std::nullopt, std::source_location location = std::source_location::current())
+	{
+		if (g_log_handle == INVALID_HANDLE_VALUE)
+		{
+			return;
+		}
+
+		auto now = std::chrono::system_clock::now();
+		std::wstring timestamp_string = std::format(L"{:%Y-%m-%d %H:%M:%S}", now);
+		std::wstring log_entry = std::format(L"[{}] [{}] [{}:{}] [{}] {}\n", timestamp_string, L"ERROR", location.file_name(), location.line(), location.function_name(), message);
+
+		DWORD bytes_written = 0;
+		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size()), &bytes_written, nullptr);
+
+		if (error_code)
+		{
+			std::wstring error_message = GetWindowsErrorMessage(*error_code);
+			std::wstring error_entry = std::format(L"Error Code: {} - {}\n", *error_code, error_message);
+			WriteFile(g_log_handle, error_entry.data(), static_cast<DWORD>(error_entry.size()), &bytes_written, nullptr);
 		}
 	}
 }
