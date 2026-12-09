@@ -1,6 +1,7 @@
 #pragma once
 #include <Windows.h>
 #include "../Exceptions/Exceptions.hpp"
+#include "../Logs/Logs.hpp"
 
 namespace Utils
 {

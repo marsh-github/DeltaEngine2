@@ -16,6 +16,7 @@
 
 int main()
 {
+	Logs::Initialize();
 	Exceptions::Initialize();
 
 	Utils::Cleanup();
