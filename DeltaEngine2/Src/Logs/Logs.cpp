@@ -81,13 +81,12 @@ namespace Logs
 		exception_param.ClientPointers = TRUE;
 
 #ifdef _DEBUG
-		BOOL wrote_dump = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), file_handle, MiniDumpWithFullMemory, &exception_param, nullptr, nullptr);
+		MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), file_handle, MiniDumpWithFullMemory, &exception_param, nullptr, nullptr);
 #else
-		BOOL wrote_dump = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), file_handle, MiniDumpNormal, &exception_param, nullptr, nullptr);
+		MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), file_handle, MiniDumpNormal, &exception_param, nullptr, nullptr);
 #endif
 
 		CloseHandle(file_handle);
-		(void)wrote_dump;
 	}
 
 	void Initialize()
