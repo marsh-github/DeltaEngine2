@@ -72,6 +72,20 @@ namespace
 		LocalFree(message_buffer);
 		return message;
 	}
+
+	std::wstring ToWideString(const char* value)
+	{
+		int size = MultiByteToWideChar(CP_UTF8, 0, value, -1, nullptr, 0);
+		if (size <= 0)
+		{
+			return L"";
+		}
+
+		std::wstring result(size, L'\0');
+		MultiByteToWideChar(CP_UTF8, 0, value, -1, result.data(), size);
+		result.pop_back();
+		return result;
+	}
 }
 
 namespace Logs
@@ -119,7 +133,7 @@ namespace Logs
 		}
 
 		DWORD bytes_written = 0;
-		WriteFile(g_log_handle, kInitMessage, sizeof(kInitMessage) - 1, &bytes_written, nullptr);
+		WriteFile(g_log_handle, kInitMessage, static_cast<DWORD>((sizeof(kInitMessage) / sizeof(wchar_t) - 1) * sizeof(wchar_t)), &bytes_written, nullptr);
 	}
 
 	void Cleanup()
@@ -131,7 +145,7 @@ namespace Logs
 		}
 	}
 
-	void Log(std::wstring_view message, std::source_location location = std::source_location::current())
+	void Log(std::wstring_view message, std::source_location location)
 	{
 		if (g_log_handle == INVALID_HANDLE_VALUE)
 		{
@@ -140,13 +154,16 @@ namespace Logs
 
 		auto now = std::chrono::system_clock::now();
 		std::wstring timestamp_string = std::format(L"{:%Y-%m-%d %H:%M:%S}", now);
-		std::wstring log_entry = std::format(L"[{}] [{}] [{}:{}] [{}] {}\n", timestamp_string, L"INFO", location.file_name(), location.line(), location.function_name(), message);
+		std::wstring log_entry = std::format(L"[{}] [{}] [{}:{}] [{}] {}\n", timestamp_string, L"INFO", ToWideString(location.file_name()), location.line(), ToWideString(location.function_name()), message);
 
 		DWORD bytes_written = 0;
-		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size()), &bytes_written, nullptr);
+		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
+#ifdef _DEBUG
+		OutputDebugStringW(log_entry.c_str());
+#endif
 	}
 
-	void Error(std::wstring_view message, std::optional<DWORD> error_code = std::nullopt, std::source_location location = std::source_location::current())
+	void Error(std::wstring_view message, std::optional<DWORD> error_code, std::source_location location)
 	{
 		if (g_log_handle == INVALID_HANDLE_VALUE)
 		{
@@ -155,16 +172,22 @@ namespace Logs
 
 		auto now = std::chrono::system_clock::now();
 		std::wstring timestamp_string = std::format(L"{:%Y-%m-%d %H:%M:%S}", now);
-		std::wstring log_entry = std::format(L"[{}] [{}] [{}:{}] [{}] {}\n", timestamp_string, L"ERROR", location.file_name(), location.line(), location.function_name(), message);
+		std::wstring log_entry = std::format(L"[{}] [{}] [{}:{}] [{}] {}\n", timestamp_string, L"ERROR", ToWideString(location.file_name()), location.line(), ToWideString(location.function_name()), message);
 
 		DWORD bytes_written = 0;
-		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size()), &bytes_written, nullptr);
+		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
+#ifdef _DEBUG
+		OutputDebugStringW(log_entry.c_str());
+#endif
 
 		if (error_code)
 		{
 			std::wstring error_message = GetWindowsErrorMessage(*error_code);
 			std::wstring error_entry = std::format(L"Error Code: {} - {}\n", *error_code, error_message);
-			WriteFile(g_log_handle, error_entry.data(), static_cast<DWORD>(error_entry.size()), &bytes_written, nullptr);
+			WriteFile(g_log_handle, error_entry.data(), static_cast<DWORD>(error_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
+#ifdef _DEBUG
+			OutputDebugStringW(error_entry.c_str());
+#endif
 		}
 	}
 }

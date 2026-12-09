@@ -8,7 +8,10 @@ namespace
 	{
 		Logs::GenerateMiniDump(exception_info);
 #ifdef _DEBUG
-		// Need to add logs here for debug, for now just exit.
+		DWORD exception_code = exception_info && exception_info->ExceptionRecord
+			? exception_info->ExceptionRecord->ExceptionCode
+			: GetLastError();
+		Logs::Error(L"Unhandled vectored exception caught.", exception_code);
 #else
 		MessageBoxW(NULL, L"An unexpected error occurred and DeltaEngine2 needs to quit.", L"DeltaEngine2", MB_OK | MB_ICONERROR);
 #endif
@@ -27,7 +30,7 @@ namespace Exceptions
 		if (!g_handler)
 		{
 #ifdef _DEBUG
-			// Need to add logs here for debug, for now just exit.
+			Logs::Error(L"Failed to register the vectored exception handler.", GetLastError());
 #endif
 			Utils::QuickExit();
 		}

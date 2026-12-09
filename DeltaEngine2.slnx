@@ -2,5 +2,5 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="DeltaEngine2/DeltaEngine2.vcxproj" />
+  <Project Path="DeltaEngine2/DeltaEngine2.vcxproj" Id="9082d366-d490-4d66-b06c-a3f787c8c082" />
 </Solution>
