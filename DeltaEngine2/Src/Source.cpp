@@ -19,25 +19,11 @@ int main()
 	Logs::Initialize();
 	Exceptions::Initialize();
 
+	HWND g_window_handle = nullptr;
+	Window::Create(GetModuleHandleW(nullptr), L"DeltaEngine2WindowClass", L"DeltaEngine2", 800, 600, g_window_handle);
+
 	Utils::Cleanup();
 	return 0;
-}
-
-LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param)
-{
-	switch (msg)
-	{
-	case WM_CLOSE:
-		DestroyWindow(hwnd);
-		return 0;
-
-	case WM_DESTROY:
-		PostQuitMessage(0);
-		return 0;
-
-	default:
-		return DefWindowProcW(hwnd, msg, w_param, l_param);
-	}
 }
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, PSTR, int)

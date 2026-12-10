@@ -140,12 +140,16 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Src\Exceptions\Exceptions.cpp" />
+    <ClCompile Include="Src\IO\IO.cpp" />
+    <ClCompile Include="Src\IO\Window.cpp" />
     <ClCompile Include="Src\Logs\Logs.cpp" />
     <ClCompile Include="Src\Source.cpp" />
     <ClCompile Include="Src\Utils\Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Exceptions\Exceptions.hpp" />
+    <ClInclude Include="Src\IO\IO.hpp" />
+    <ClInclude Include="Src\IO\Window.hpp" />
     <ClInclude Include="Src\Logs\Logs.hpp" />
     <ClInclude Include="Src\Source.hpp" />
     <ClInclude Include="Src\Utils\Utils.hpp" />

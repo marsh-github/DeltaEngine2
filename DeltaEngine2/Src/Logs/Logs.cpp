@@ -3,7 +3,16 @@
 namespace
 {
 	static constexpr LPCWSTR kLogsFolderName = L"Logs";
+	static constexpr LPCWSTR kCompactTimestampPattern = L"{:%Y%m%dT%H%M%SZ}";
+	static constexpr LPCWSTR kDumpExt = L".dmp";
+	static constexpr LPCWSTR kLogExt = L".log";
 	static constexpr LPCWSTR kInitMessage = L"DeltaEngine2 Log Initialized\n";
+	static constexpr LPCWSTR kFullTimestampPattern = L"{:%Y-%m-%d %H:%M:%S}";
+	static constexpr LPCWSTR kLogEntryFormat = L"[{}] [{}] [{}:{}] [{}] {}\n";
+	static constexpr LPCWSTR kInfoIdentifier = L"INFO";
+	static constexpr LPCWSTR kErrorIdentifier = L"ERROR";
+	static constexpr LPCWSTR kErrorCodeFormat = L"Error Code: {} - {}\n";
+
 	static HANDLE g_log_handle = INVALID_HANDLE_VALUE;
 
 	LPCWSTR GetLogsFolder()
@@ -47,8 +56,8 @@ namespace
 		}
 
 		auto now = std::chrono::system_clock::now();
-		std::wstring timestamp_string = std::format(L"{:%Y%m%dT%H%M%SZ}", now);
-		std::wstring log_file_name = timestamp_string + (is_dump ? L".dmp" : L".log");
+		std::wstring timestamp_string = std::format(kCompactTimestampPattern, now);
+		std::wstring log_file_name = timestamp_string + (is_dump ? kDumpExt : kLogExt);
 
 		if (!PathCombineW(log_file_path, logs_folder, log_file_name.c_str()))
 		{
@@ -75,14 +84,18 @@ namespace
 
 	std::wstring ToWideString(const char* value)
 	{
-		int size = MultiByteToWideChar(CP_UTF8, 0, value, -1, nullptr, 0);
+		constexpr DWORD kFlags = 0;
+		constexpr int kStringByteSize = -1;
+		constexpr int kStringCharSize = 0;
+
+		int size = MultiByteToWideChar(CP_UTF8, kFlags, value, kStringByteSize, nullptr, kStringCharSize);
 		if (size <= 0)
 		{
 			return L"";
 		}
 
 		std::wstring result(size, L'\0');
-		MultiByteToWideChar(CP_UTF8, 0, value, -1, result.data(), size);
+		MultiByteToWideChar(CP_UTF8, kFlags, value, kStringByteSize, result.data(), size);
 		result.pop_back();
 		return result;
 	}
@@ -92,13 +105,17 @@ namespace Logs
 {
 	void GenerateMiniDump(PEXCEPTION_POINTERS exception_info)
 	{
-		LPCWSTR log_file_path = GenerateLogFilePath(true);
+		constexpr bool kIsDump = true;
+
+		LPCWSTR log_file_path = GenerateLogFilePath(kIsDump);
 		if (!log_file_path)
 		{
 			return;
 		}
 
-		HANDLE file_handle = CreateFileW(log_file_path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+		constexpr DWORD kShareMode = 0;
+
+		HANDLE file_handle = CreateFileW(log_file_path, GENERIC_WRITE, kShareMode, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 		if (file_handle == INVALID_HANDLE_VALUE)
 		{
 			return;
@@ -120,7 +137,9 @@ namespace Logs
 
 	void Initialize()
 	{
-		LPCWSTR log_file_path = GenerateLogFilePath(false);
+		constexpr bool kIsDump = false;
+
+		LPCWSTR log_file_path = GenerateLogFilePath(kIsDump);
 		if (!log_file_path)
 		{
 			return;
@@ -153,8 +172,8 @@ namespace Logs
 		}
 
 		auto now = std::chrono::system_clock::now();
-		std::wstring timestamp_string = std::format(L"{:%Y-%m-%d %H:%M:%S}", now);
-		std::wstring log_entry = std::format(L"[{}] [{}] [{}:{}] [{}] {}\n", timestamp_string, L"INFO", ToWideString(location.file_name()), location.line(), ToWideString(location.function_name()), message);
+		std::wstring timestamp_string = std::format(kFullTimestampPattern, now);
+		std::wstring log_entry = std::format(kLogEntryFormat, timestamp_string, kInfoIdentifier, ToWideString(location.file_name()), location.line(), ToWideString(location.function_name()), message);
 
 		DWORD bytes_written = 0;
 		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
@@ -171,8 +190,8 @@ namespace Logs
 		}
 
 		auto now = std::chrono::system_clock::now();
-		std::wstring timestamp_string = std::format(L"{:%Y-%m-%d %H:%M:%S}", now);
-		std::wstring log_entry = std::format(L"[{}] [{}] [{}:{}] [{}] {}\n", timestamp_string, L"ERROR", ToWideString(location.file_name()), location.line(), ToWideString(location.function_name()), message);
+		std::wstring timestamp_string = std::format(kFullTimestampPattern, now);
+		std::wstring log_entry = std::format(kLogEntryFormat, timestamp_string, kErrorIdentifier, ToWideString(location.file_name()), location.line(), ToWideString(location.function_name()), message);
 
 		DWORD bytes_written = 0;
 		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
@@ -183,7 +202,7 @@ namespace Logs
 		if (error_code)
 		{
 			std::wstring error_message = GetWindowsErrorMessage(*error_code);
-			std::wstring error_entry = std::format(L"Error Code: {} - {}\n", *error_code, error_message);
+			std::wstring error_entry = std::format(kErrorCodeFormat, *error_code, error_message);
 			WriteFile(g_log_handle, error_entry.data(), static_cast<DWORD>(error_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
 #ifdef _DEBUG
 			OutputDebugStringW(error_entry.c_str());
