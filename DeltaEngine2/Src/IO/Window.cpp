@@ -8,9 +8,13 @@ namespace
 		Utils::Delegate<void(int32_t delta_x, int32_t delta_y)> on_raw_mouse_delta;
 		Utils::Delegate<void(uint16_t button_flags, int16_t wheel_delta)> on_raw_mouse_button;
 		Utils::Delegate<void(uint32_t width, uint32_t height)> on_resize;
+		Utils::Delegate<void()> on_close;
 	};
 
 	Callbacks g_callbacks = {};
+	RAWINPUTDEVICE g_rids[2] = {};
+	HWND g_hwnd = nullptr;
+	WNDCLASSEXW g_window_class = {};
 
 	LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param)
 	{
@@ -56,10 +60,24 @@ namespace
 			return 0;
 
 		case WM_CLOSE:
-			DestroyWindow(hwnd);
+			g_callbacks.on_close.Invoke();
+			Window::Destroy();
 			return 0;
 
 		case WM_DESTROY:
+			if (g_rids[0].usUsagePage != 0)
+			{
+				constexpr UINT kNumDevices = sizeof(g_rids) / sizeof(g_rids[0]);
+
+				for (UINT i = 0; i < kNumDevices; ++i)
+				{
+					g_rids[i].dwFlags = RIDEV_REMOVE;
+					g_rids[i].hwndTarget = nullptr;
+				}
+
+				RegisterRawInputDevices(g_rids, kNumDevices, sizeof(RAWINPUTDEVICE));
+				ZeroMemory(g_rids, sizeof(g_rids));
+			}
 			PostQuitMessage(0);
 			return 0;
 
@@ -71,17 +89,21 @@ namespace
 
 namespace Window
 {
-	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, LPCWSTR window_title, int width, int height, HWND& out_window_handle)
+	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, LPCWSTR window_title, int width, int height)
 	{
-		WNDCLASSEXW window_class = {};
-		window_class.cbSize = sizeof(WNDCLASSEXW);
-		window_class.style = CS_HREDRAW | CS_VREDRAW;
-		window_class.lpfnWndProc = WndProc;
-		window_class.hInstance = h_instance;
-		window_class.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-		window_class.lpszClassName = class_name;
+		if (g_hwnd && IsWindow(g_hwnd))
+		{
+			return S_OK;
+		}
 
-		if (!RegisterClassExW(&window_class))
+		g_window_class.cbSize = sizeof(WNDCLASSEXW);
+		g_window_class.style = CS_HREDRAW | CS_VREDRAW;
+		g_window_class.lpfnWndProc = WndProc;
+		g_window_class.hInstance = h_instance;
+		g_window_class.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+		g_window_class.lpszClassName = class_name;
+
+		if (!RegisterClassExW(&g_window_class))
 		{
 			return HRESULT_FROM_WIN32(GetLastError());
 		}
@@ -100,34 +122,47 @@ namespace Window
 			return HRESULT_FROM_WIN32(GetLastError());
 		}
 
-		out_window_handle = CreateWindowExW(window_ex_style, class_name, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, window_rect.right - window_rect.left, window_rect.bottom - window_rect.top, nullptr, nullptr, h_instance, nullptr);
-		if (!out_window_handle)
+		g_hwnd = CreateWindowExW(window_ex_style, class_name, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, window_rect.right - window_rect.left, window_rect.bottom - window_rect.top, nullptr, nullptr, h_instance, nullptr);
+		if (!g_hwnd)
 		{
 			return HRESULT_FROM_WIN32(GetLastError());
 		}
 
-		RAWINPUTDEVICE rids[2] = {};
+		g_rids[0].usUsagePage = HID_USAGE_PAGE_GENERIC;
+		g_rids[0].usUsage = HID_USAGE_GENERIC_MOUSE;
+		g_rids[0].dwFlags = 0;
+		g_rids[0].hwndTarget = g_hwnd;
 
-		rids[0].usUsagePage = HID_USAGE_PAGE_GENERIC;
-		rids[0].usUsage = HID_USAGE_GENERIC_MOUSE;
-		rids[0].dwFlags = 0;
-		rids[0].hwndTarget = out_window_handle;
+		g_rids[1].usUsagePage = HID_USAGE_PAGE_GENERIC;
+		g_rids[1].usUsage = HID_USAGE_GENERIC_KEYBOARD;
+		g_rids[1].dwFlags = 0;
+		g_rids[1].hwndTarget = g_hwnd;
 
-		rids[1].usUsagePage = HID_USAGE_PAGE_GENERIC;
-		rids[1].usUsage = HID_USAGE_GENERIC_KEYBOARD;
-		rids[1].dwFlags = 0;
-		rids[1].hwndTarget = out_window_handle;
+		constexpr UINT kNumDevices = sizeof(g_rids) / sizeof(g_rids[0]);
 
-		constexpr UINT kNumDevices = sizeof(rids) / sizeof(rids[0]);
-
-		if (!RegisterRawInputDevices(rids, kNumDevices, sizeof(RAWINPUTDEVICE)))
+		if (!RegisterRawInputDevices(g_rids, kNumDevices, sizeof(RAWINPUTDEVICE)))
 		{
 			return HRESULT_FROM_WIN32(GetLastError());
 		}
 
-		ShowWindow(out_window_handle, SW_SHOW);
-		UpdateWindow(out_window_handle);
+		ShowWindow(g_hwnd, SW_SHOW);
+		UpdateWindow(g_hwnd);
 		return S_OK;
+	}
+
+	void Destroy()
+	{
+		if (g_hwnd && IsWindow(g_hwnd))
+		{
+			DestroyWindow(g_hwnd);
+			g_hwnd = nullptr;
+		}
+
+		if (g_window_class.lpszClassName)
+		{
+			UnregisterClassW(g_window_class.lpszClassName, g_window_class.hInstance);
+			ZeroMemory(&g_window_class, sizeof(g_window_class));
+		}
 	}
 
 	void SetRawKeyCallback(Utils::Delegate<void(uint16_t scancode, bool is_e0, bool is_down)> callback)
@@ -148,5 +183,10 @@ namespace Window
 	void SetResizeCallback(Utils::Delegate<void(uint32_t width, uint32_t height)> callback)
 	{
 		g_callbacks.on_resize = callback;
+	}
+
+	void SetCloseCallback(Utils::Delegate<void()> callback)
+	{
+		g_callbacks.on_close = callback;
 	}
 }

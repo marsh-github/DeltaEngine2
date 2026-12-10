@@ -6,9 +6,11 @@
 
 namespace Window
 {
-	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, LPCWSTR window_title, int width, int height, HWND& out_window_handle);
+	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, LPCWSTR window_title, int width, int height);
+    void Destroy();
     void SetRawKeyCallback(Utils::Delegate<void(uint16_t scancode, bool is_e0, bool is_down)> callback);
     void SetRawMouseDeltaCallback(Utils::Delegate<void(int32_t delta_x, int32_t delta_y)> callback);
     void SetRawMouseButtonCallback(Utils::Delegate<void(uint16_t button_flags, int16_t wheel_delta)> callback);
     void SetResizeCallback(Utils::Delegate<void(uint32_t width, uint32_t height)> callback);
+    void SetCloseCallback(Utils::Delegate<void()> callback);
 }

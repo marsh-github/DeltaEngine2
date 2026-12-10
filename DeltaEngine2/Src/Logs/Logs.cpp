@@ -142,13 +142,13 @@ namespace Logs
 		LPCWSTR log_file_path = GenerateLogFilePath(kIsDump);
 		if (!log_file_path)
 		{
-			return;
+			Utils::QuickExit();
 		}
 
 		g_log_handle = CreateFileW(log_file_path, FILE_APPEND_DATA, FILE_SHARE_READ, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 		if (g_log_handle == INVALID_HANDLE_VALUE)
 		{
-			return;
+			Utils::QuickExit();
 		}
 
 		DWORD bytes_written = 0;

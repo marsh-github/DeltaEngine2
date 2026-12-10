@@ -19,8 +19,14 @@ int main()
 	Logs::Initialize();
 	Exceptions::Initialize();
 
-	HWND g_window_handle = nullptr;
-	Window::Create(GetModuleHandleW(nullptr), L"DeltaEngine2WindowClass", L"DeltaEngine2", 800, 600, g_window_handle);
+	Logs::Log(L"Creating window...");
+
+	if (Window::Create(GetModuleHandleW(nullptr), L"DeltaEngine2WindowClass", L"DeltaEngine2", 800, 600) != S_OK)
+	{
+		Logs::Error(L"Failed to create the window.", GetLastError());
+		Utils::Cleanup();
+		return 1;
+	}
 
 	Utils::Cleanup();
 	return 0;
