@@ -21,7 +21,7 @@ int main()
 
 	Logs::Log(L"Creating window...");
 
-	if (Window::Create(GetModuleHandleW(nullptr), L"DeltaEngine2WindowClass", L"DeltaEngine2", 800, 600) != S_OK)
+	if (Window::Create(GetModuleHandleW(nullptr), L"DeltaEngine2WindowClass", LoadIcon(GetModuleHandleW(nullptr), MAKEINTRESOURCE(IDI_ICON1)), L"DeltaEngine2", 800, 600) != S_OK)
 	{
 		Logs::Error(L"Failed to create the window.", GetLastError());
 		Utils::Cleanup();

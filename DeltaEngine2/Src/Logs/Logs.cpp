@@ -179,6 +179,7 @@ namespace Logs
 		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
 #ifdef _DEBUG
 		OutputDebugStringW(log_entry.c_str());
+		std::wcout << log_entry << '\n';
 #endif
 	}
 
@@ -197,6 +198,7 @@ namespace Logs
 		WriteFile(g_log_handle, log_entry.data(), static_cast<DWORD>(log_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
 #ifdef _DEBUG
 		OutputDebugStringW(log_entry.c_str());
+		std::wcerr << log_entry << '\n';
 #endif
 
 		if (error_code)
@@ -206,6 +208,7 @@ namespace Logs
 			WriteFile(g_log_handle, error_entry.data(), static_cast<DWORD>(error_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
 #ifdef _DEBUG
 			OutputDebugStringW(error_entry.c_str());
+			std::wcerr << error_entry << '\n';
 #endif
 		}
 	}

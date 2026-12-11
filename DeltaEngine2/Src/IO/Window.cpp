@@ -89,7 +89,7 @@ namespace
 
 namespace Window
 {
-	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, LPCWSTR window_title, int width, int height)
+	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, HICON h_icon, LPCWSTR window_title, int width, int height)
 	{
 		if (g_hwnd && IsWindow(g_hwnd))
 		{
@@ -102,6 +102,8 @@ namespace Window
 		g_window_class.hInstance = h_instance;
 		g_window_class.hCursor = LoadCursorW(nullptr, IDC_ARROW);
 		g_window_class.lpszClassName = class_name;
+		g_window_class.hIcon = h_icon;
+		g_window_class.hIconSm = h_icon;
 
 		if (!RegisterClassExW(&g_window_class))
 		{

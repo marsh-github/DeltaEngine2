@@ -147,12 +147,19 @@
     <ClCompile Include="Src\Utils\Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="resource.h" />
     <ClInclude Include="Src\Exceptions\Exceptions.hpp" />
     <ClInclude Include="Src\IO\IO.hpp" />
     <ClInclude Include="Src\IO\Window.hpp" />
     <ClInclude Include="Src\Logs\Logs.hpp" />
     <ClInclude Include="Src\Source.hpp" />
     <ClInclude Include="Src\Utils\Utils.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Resources\deltaicon.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
