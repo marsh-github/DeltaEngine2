@@ -140,6 +140,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Src\Exceptions\Exceptions.cpp" />
+    <ClCompile Include="Src\Graphics\DirectX11\DirectX11.cpp" />
+    <ClCompile Include="Src\Graphics\Graphics.cpp" />
+    <ClCompile Include="Src\Graphics\OpenGL\OpenGL.cpp" />
+    <ClCompile Include="Src\Graphics\Vulkan\Vulkan.cpp" />
     <ClCompile Include="Src\IO\IO.cpp" />
     <ClCompile Include="Src\IO\Window.cpp" />
     <ClCompile Include="Src\Logs\Logs.cpp" />
@@ -149,6 +153,10 @@
   <ItemGroup>
     <ClInclude Include="resource.h" />
     <ClInclude Include="Src\Exceptions\Exceptions.hpp" />
+    <ClInclude Include="Src\Graphics\DirectX11\DirectX11.hpp" />
+    <ClInclude Include="Src\Graphics\Graphics.hpp" />
+    <ClInclude Include="Src\Graphics\OpenGL\OpenGL.hpp" />
+    <ClInclude Include="Src\Graphics\Vulkan\Vulkan.hpp" />
     <ClInclude Include="Src\IO\IO.hpp" />
     <ClInclude Include="Src\IO\Window.hpp" />
     <ClInclude Include="Src\Logs\Logs.hpp" />

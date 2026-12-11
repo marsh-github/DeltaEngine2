@@ -4,7 +4,7 @@
 #include <iostream>
 #include "../Utils/Utils.hpp"
 
-namespace Window
+namespace IO::Window
 {
     HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, HICON h_icon, LPCWSTR window_title, int width, int height);
     void Destroy();

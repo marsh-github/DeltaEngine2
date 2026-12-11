@@ -17,3 +17,23 @@ DeltaEngine2 uses a modern software stack to provide a high-performance, immersi
 | DirectX 11  | Graphics                |
 | DirectXMath | High-Speed Math Library |
 | XAudio2     | Audio                   |
+
+# Features
+
+- Graphics Engine
+- Physics Engine
+
+# Future
+In the future, I'd like to implement a shader compilation pipeline that uses DXC to compile HLSL code to SPIR-V, then use SPIRV-Cross to transpile to MSL and GLSL.
+
+I'd also like to improve cross-platform compatability by introducing this software stack:
+
+| OS      | Windowing/Input | Graphics (Main / Backup)      | High-Speed Math           | Audio     |
+|---------|-----------------|-------------------------------|---------------------------|-----------|
+| Windows | Win32 API       | DirectX 11 or Vulkan / OpenGL | DirectXMath               | XAudio2   |
+| macOS   | Cocoa           | Metal / OpenGL                | DirectXMath (Header-only) | CoreAudio |
+| iOS     | UIKit           | Metal / OpenGL                | DirectXMath (Header-only) | CoreAudio |
+| Linux   | Wayland + X11   | Vulkan / OpenGL               | DirectXMath (Header-only) | PipeWire  |
+| Android | Android NDK     | Vulkan / OpenGL               | DirectXMath (Header-only) | AAudio    |
+
+This will likely be changed in the future as I'm still working things out.

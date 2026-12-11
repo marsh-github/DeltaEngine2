@@ -4,6 +4,7 @@ namespace Utils
 {
 	void Cleanup()
 	{
+		Graphics::Cleanup();
 		Exceptions::Cleanup();
 		Logs::Cleanup();
 	}

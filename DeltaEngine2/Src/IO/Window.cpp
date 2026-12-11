@@ -61,7 +61,7 @@ namespace
 
 		case WM_CLOSE:
 			g_callbacks.on_close.Invoke();
-			Window::Destroy();
+			IO::Window::Destroy();
 			return 0;
 
 		case WM_DESTROY:
@@ -87,7 +87,7 @@ namespace
 	}
 }
 
-namespace Window
+namespace IO::Window
 {
 	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, HICON h_icon, LPCWSTR window_title, int width, int height)
 	{
