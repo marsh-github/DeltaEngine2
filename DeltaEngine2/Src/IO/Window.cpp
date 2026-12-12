@@ -89,7 +89,7 @@ namespace
 
 namespace IO::Window
 {
-	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, HICON h_icon, LPCWSTR window_title, int width, int height)
+	HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, HICON h_icon, LPCWSTR window_title, int width, int height, bool maximized)
 	{
 		if (g_hwnd && IsWindow(g_hwnd))
 		{
@@ -130,14 +130,16 @@ namespace IO::Window
 			return HRESULT_FROM_WIN32(GetLastError());
 		}
 
+		constexpr DWORD kRidFlags = 0;
+
 		g_rids[0].usUsagePage = HID_USAGE_PAGE_GENERIC;
 		g_rids[0].usUsage = HID_USAGE_GENERIC_MOUSE;
-		g_rids[0].dwFlags = 0;
+		g_rids[0].dwFlags = kRidFlags;
 		g_rids[0].hwndTarget = g_hwnd;
 
 		g_rids[1].usUsagePage = HID_USAGE_PAGE_GENERIC;
 		g_rids[1].usUsage = HID_USAGE_GENERIC_KEYBOARD;
-		g_rids[1].dwFlags = 0;
+		g_rids[1].dwFlags = kRidFlags;
 		g_rids[1].hwndTarget = g_hwnd;
 
 		constexpr UINT kNumDevices = sizeof(g_rids) / sizeof(g_rids[0]);
@@ -147,7 +149,7 @@ namespace IO::Window
 			return HRESULT_FROM_WIN32(GetLastError());
 		}
 
-		ShowWindow(g_hwnd, SW_SHOW);
+		ShowWindow(g_hwnd, maximized ? SW_SHOWMAXIMIZED : SW_SHOW);
 		UpdateWindow(g_hwnd);
 		return S_OK;
 	}
@@ -165,6 +167,11 @@ namespace IO::Window
 			UnregisterClassW(g_window_class.lpszClassName, g_window_class.hInstance);
 			ZeroMemory(&g_window_class, sizeof(g_window_class));
 		}
+	}
+
+	HWND GetHandle()
+	{
+		return g_hwnd;
 	}
 
 	void SetRawKeyCallback(Utils::Delegate<void(uint16_t scancode, bool is_e0, bool is_down)> callback)

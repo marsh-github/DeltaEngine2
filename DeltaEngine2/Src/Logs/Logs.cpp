@@ -1,4 +1,5 @@
 #include "Logs.hpp"
+#include "../Utils/Utils.hpp"
 
 namespace
 {
@@ -201,10 +202,10 @@ namespace Logs
 		std::wcerr << log_entry << '\n';
 #endif
 
-		if (error_code)
+		if (error_code.has_value())
 		{
-			std::wstring error_message = GetWindowsErrorMessage(*error_code);
-			std::wstring error_entry = std::format(kErrorCodeFormat, *error_code, error_message);
+			std::wstring error_message = GetWindowsErrorMessage(error_code.value());
+			std::wstring error_entry = std::format(kErrorCodeFormat, error_code.value(), error_message);
 			WriteFile(g_log_handle, error_entry.data(), static_cast<DWORD>(error_entry.size() * sizeof(wchar_t)), &bytes_written, nullptr);
 #ifdef _DEBUG
 			OutputDebugStringW(error_entry.c_str());

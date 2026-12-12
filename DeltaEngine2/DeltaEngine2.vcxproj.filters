@@ -80,6 +80,9 @@
     <ClInclude Include="Src\Graphics\Vulkan\Vulkan.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Utils\Delegate.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Resources\deltaicon.ico">

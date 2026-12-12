@@ -2,12 +2,14 @@
 #include <Windows.h>
 #include <hidusage.h>
 #include <iostream>
-#include "../Utils/Utils.hpp"
+
+#include "../Utils/Delegate.hpp"
 
 namespace IO::Window
 {
-    HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, HICON h_icon, LPCWSTR window_title, int width, int height);
+    HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, HICON h_icon, LPCWSTR window_title, int width, int height, bool maximized);
     void Destroy();
+    HWND GetHandle();
     void SetRawKeyCallback(Utils::Delegate<void(uint16_t scancode, bool is_e0, bool is_down)> callback);
     void SetRawMouseDeltaCallback(Utils::Delegate<void(int32_t delta_x, int32_t delta_y)> callback);
     void SetRawMouseButtonCallback(Utils::Delegate<void(uint16_t button_flags, int16_t wheel_delta)> callback);

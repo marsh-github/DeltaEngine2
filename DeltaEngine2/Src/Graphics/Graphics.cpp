@@ -1,33 +1,104 @@
 #include "Graphics.hpp"
+#include "../Logs/Logs.hpp"
+#include "../Utils/Utils.hpp"
+
+namespace
+{
+	Graphics::API g_graphics_api;
+
+	bool IsVulkanPreferred()
+	{
+		return false;
+	}
+
+	bool TryInitializeAPI(Graphics::API api)
+	{
+		try
+		{
+			switch (api)
+			{
+			case Graphics::API::DirectX11:
+				Graphics::DirectX11::Initialize();
+				g_graphics_api = Graphics::API::DirectX11;
+				return true;
+			case Graphics::API::OpenGL:
+				Graphics::OpenGL::Initialize();
+				g_graphics_api = Graphics::API::OpenGL;
+				return true;
+			case Graphics::API::Vulkan:
+				Graphics::Vulkan::Initialize();
+				g_graphics_api = Graphics::API::Vulkan;
+				return true;
+			default:
+				Logs::Error(L"Unknown graphics API.");
+				return false;
+			}
+		}
+		catch (const std::exception& e)
+		{
+			Logs::Error(L"Failed to initialize graphics API: " + std::wstring(e.what(), e.what() + strlen(e.what())));
+			return false;
+		}
+	}
+
+	std::vector<Graphics::API> GetFallbackOrder() {
+		if (IsVulkanPreferred())
+		{
+			return { Graphics::API::Vulkan, Graphics::API::DirectX11, Graphics::API::OpenGL };
+		}
+
+		return { Graphics::API::DirectX11, Graphics::API::Vulkan, Graphics::API::OpenGL };
+	}
+}
 
 namespace Graphics
 {
 	void Initialize(std::optional<API> api)
 	{
-		if (api)
+		if (api.has_value())
 		{
-			switch (api.value())
+			if (!TryInitializeAPI(api.value()))
 			{
-			case API::DirectX11:
-				Graphics::DirectX11::Initialize();
+				Logs::Error(L"Failed to initialize the requested graphics API.");
+				Utils::QuickExit();
+			}
+			return; // should never switch to automatic, developers expected a specific API
+		}
+
+		std::vector<API> fallback_order = GetFallbackOrder();
+		for (const auto& fallback_api : fallback_order)
+		{
+			if (api.has_value() && api.value() == fallback_api)
+			{
+				continue;
+			}
+
+			if (TryInitializeAPI(fallback_api))
+			{
 				return;
-			case API::OpenGL:
-				Graphics::OpenGL::Initialize();
-				return;
-			case API::Vulkan:
-				Graphics::Vulkan::Initialize();
-				return;
-			default:
-				Logs::Error(L"Unknown graphics API.");
-				break;
 			}
 		}
 
-
+		Logs::Error(L"Failed to initialize any graphics API.");
+		Utils::QuickExit();
 	}
 
 	void Cleanup()
 	{
-
+		switch (g_graphics_api)
+		{
+		case Graphics::API::DirectX11:
+			Graphics::DirectX11::Cleanup();
+			return;
+		case Graphics::API::OpenGL:
+			Graphics::OpenGL::Cleanup();
+			return;
+		case Graphics::API::Vulkan:
+			Graphics::Vulkan::Cleanup();
+			return;
+		default:
+			Logs::Error(L"Unknown graphics API.");
+			return;
+		}
 	}
 }

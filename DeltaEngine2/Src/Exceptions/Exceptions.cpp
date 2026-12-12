@@ -1,4 +1,6 @@
 #include "Exceptions.hpp"
+#include "../Logs/Logs.hpp"
+#include "../Utils/Utils.hpp"
 
 namespace
 {
@@ -8,10 +10,9 @@ namespace
 	LONG WINAPI CatchAllHandler(PEXCEPTION_POINTERS exception_info)
 	{
 		Logs::GenerateMiniDump(exception_info);
-#ifdef _DEBUG
 		DWORD exception_code = exception_info && exception_info->ExceptionRecord ? exception_info->ExceptionRecord->ExceptionCode : GetLastError();
 		Logs::Error(L"Unhandled vectored exception caught.", exception_code);
-#else
+#ifndef _DEBUG
 		MessageBoxW(NULL, L"An unexpected error occurred and DeltaEngine2 needs to quit.", L"DeltaEngine2", MB_OK | MB_ICONERROR);
 #endif
 		Utils::QuickExit();
@@ -28,9 +29,7 @@ namespace Exceptions
 		g_handler = AddVectoredExceptionHandler(kCatchAllPriority, CatchAllHandler);
 		if (!g_handler)
 		{
-#ifdef _DEBUG
 			Logs::Error(L"Failed to register the vectored exception handler.", GetLastError());
-#endif
 			Utils::QuickExit();
 		}
 	}

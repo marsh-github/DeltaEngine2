@@ -13,8 +13,6 @@
 #include <DbgHelp.h>
 #pragma comment(lib, "Dbghelp.lib")
 
-#include "../Utils/Utils.hpp"
-
 namespace Logs
 {
 	void GenerateMiniDump(PEXCEPTION_POINTERS exception_info);

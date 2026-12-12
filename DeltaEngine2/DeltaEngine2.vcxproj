@@ -161,6 +161,7 @@
     <ClInclude Include="Src\IO\Window.hpp" />
     <ClInclude Include="Src\Logs\Logs.hpp" />
     <ClInclude Include="Src\Source.hpp" />
+    <ClInclude Include="Src\Utils\Delegate.hpp" />
     <ClInclude Include="Src\Utils\Utils.hpp" />
   </ItemGroup>
   <ItemGroup>

@@ -1,4 +1,7 @@
 #include "Utils.hpp"
+#include "../Exceptions/Exceptions.hpp"
+#include "../Logs/Logs.hpp"
+#include "../Graphics/Graphics.hpp"
 
 namespace Utils
 {
