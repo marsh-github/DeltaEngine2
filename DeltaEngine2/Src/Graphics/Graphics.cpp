@@ -6,6 +6,7 @@
 #include "Vulkan/Vulkan.hpp"
 #include "../Logs/Logs.hpp"
 #include "../Utils/Utils.hpp"
+#include "../IO/IO.hpp"
 
 namespace
 {
@@ -23,7 +24,7 @@ namespace
 			switch (api)
 			{
 			case Graphics::API::DirectX11:
-				Graphics::DirectX11::Initialize();
+				Graphics::DirectX11::Initialize(IO::Window::GetHandle());
 				g_graphics_api = Graphics::API::DirectX11;
 				return true;
 			case Graphics::API::OpenGL:
