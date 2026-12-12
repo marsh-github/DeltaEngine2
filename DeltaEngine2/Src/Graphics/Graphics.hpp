@@ -1,11 +1,5 @@
 #pragma once
-#include <Windows.h>
 #include <optional>
-#include <vector>
-
-#include "DirectX11/DirectX11.hpp"
-#include "OpenGL/OpenGL.hpp"
-#include "Vulkan/Vulkan.hpp"
 
 namespace Graphics
 {

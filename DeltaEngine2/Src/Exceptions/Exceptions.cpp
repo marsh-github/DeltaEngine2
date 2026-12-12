@@ -1,4 +1,6 @@
 #include "Exceptions.hpp"
+#include <Windows.h>
+
 #include "../Logs/Logs.hpp"
 #include "../Utils/Utils.hpp"
 

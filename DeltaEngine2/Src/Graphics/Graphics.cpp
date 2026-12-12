@@ -1,4 +1,9 @@
 #include "Graphics.hpp"
+#include <vector>
+
+#include "DirectX11/DirectX11.hpp"
+#include "OpenGL/OpenGL.hpp"
+#include "Vulkan/Vulkan.hpp"
 #include "../Logs/Logs.hpp"
 #include "../Utils/Utils.hpp"
 

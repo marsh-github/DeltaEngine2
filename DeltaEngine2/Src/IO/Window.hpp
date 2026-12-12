@@ -1,7 +1,7 @@
 #pragma once
 #include <Windows.h>
 #include <hidusage.h>
-#include <iostream>
+#include <cstdint>
 
 #include "../Utils/Delegate.hpp"
 
