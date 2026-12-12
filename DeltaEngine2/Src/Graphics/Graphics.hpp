@@ -1,4 +1,5 @@
 #pragma once
+#include <Windows.h>
 #include <optional>
 
 namespace Graphics
@@ -11,6 +12,7 @@ namespace Graphics
 	};
 
 	void Initialize(std::optional<API> api = std::nullopt);
+	HRESULT SetFullscreen(bool fullscreen);
 	void SetFpsCap(unsigned int fps_cap);
 	void WaitForFpsCap();
 	void Cleanup();

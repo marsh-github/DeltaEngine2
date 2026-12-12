@@ -17,6 +17,29 @@ namespace
 	Graphics::API g_graphics_api;
 	Clock::duration g_frame_interval = Clock::duration::zero();
 	Clock::time_point g_next_frame_time = Clock::now();
+	bool g_is_fullscreen = false;
+	LONG_PTR g_windowed_style = 0;
+	WINDOWPLACEMENT g_windowed_placement = { sizeof(WINDOWPLACEMENT) };
+
+	HRESULT LastErrorResult()
+	{
+		const DWORD error = GetLastError();
+		return error == ERROR_SUCCESS ? E_FAIL : HRESULT_FROM_WIN32(error);
+	}
+
+	HRESULT SetWindowStyle(HWND hwnd, LONG_PTR style)
+	{
+		SetLastError(ERROR_SUCCESS);
+		if (SetWindowLongPtrW(hwnd, GWL_STYLE, style) == 0)
+		{
+			const DWORD error = GetLastError();
+			if (error != ERROR_SUCCESS)
+			{
+				return HRESULT_FROM_WIN32(error);
+			}
+		}
+		return S_OK;
+	}
 
 	bool IsVulkanPreferred()
 	{
@@ -136,6 +159,79 @@ namespace Graphics
 		{
 			g_next_frame_time = now + g_frame_interval;
 		}
+	}
+
+	HRESULT SetFullscreen(bool fullscreen)
+	{
+		const HWND hwnd = IO::Window::GetHandle();
+		if (!hwnd || !IsWindow(hwnd))
+		{
+			return E_HANDLE;
+		}
+
+		if (fullscreen == g_is_fullscreen)
+		{
+			return S_OK;
+		}
+
+		if (fullscreen)
+		{
+			WINDOWPLACEMENT placement = { sizeof(WINDOWPLACEMENT) };
+			if (!GetWindowPlacement(hwnd, &placement))
+			{
+				return LastErrorResult();
+			}
+
+			const HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+			MONITORINFO monitor_info = { sizeof(MONITORINFO) };
+			if (!GetMonitorInfoW(monitor, &monitor_info))
+			{
+				return LastErrorResult();
+			}
+
+			const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+			g_windowed_style = style;
+			g_windowed_placement = placement;
+
+			HRESULT result = SetWindowStyle(hwnd, (style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
+			if (FAILED(result))
+			{
+				return result;
+			}
+
+			if (!SetWindowPos(hwnd, HWND_TOP, monitor_info.rcMonitor.left, monitor_info.rcMonitor.top,
+				monitor_info.rcMonitor.right - monitor_info.rcMonitor.left,
+				monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top,
+				SWP_FRAMECHANGED | SWP_NOOWNERZORDER))
+			{
+				const HRESULT position_result = LastErrorResult();
+				SetWindowStyle(hwnd, style);
+				return position_result;
+			}
+
+			g_is_fullscreen = true;
+			return S_OK;
+		}
+
+		HRESULT result = SetWindowStyle(hwnd, g_windowed_style);
+		if (FAILED(result))
+		{
+			return result;
+		}
+
+		if (!SetWindowPlacement(hwnd, &g_windowed_placement))
+		{
+			return LastErrorResult();
+		}
+
+		if (!SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+			SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED))
+		{
+			return LastErrorResult();
+		}
+
+		g_is_fullscreen = false;
+		return S_OK;
 	}
 
 	void Cleanup()
