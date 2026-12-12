@@ -11,5 +11,7 @@ namespace Graphics
 	};
 
 	void Initialize(std::optional<API> api = std::nullopt);
+	void SetFpsCap(unsigned int fps_cap);
+	void WaitForFpsCap();
 	void Cleanup();
 }
