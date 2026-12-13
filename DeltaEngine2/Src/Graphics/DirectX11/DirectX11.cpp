@@ -177,6 +177,22 @@ namespace Graphics::DirectX11
 		g_context->RSSetViewports(1, &viewport);
 	}
 
+	HRESULT Clear(const std::array<float, 4>& color)
+	{
+		if (!g_context || !g_render_target_view)
+		{
+			return E_HANDLE;
+		}
+
+		g_context->ClearRenderTargetView(g_render_target_view, color.data());
+		return S_OK;
+	}
+
+	HRESULT Present()
+	{
+		return g_swap_chain ? g_swap_chain->Present(0, 0) : E_HANDLE;
+	}
+
 	void Cleanup()
 	{
 		if (g_context)

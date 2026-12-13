@@ -155,6 +155,27 @@ namespace IO::Window
 		return S_OK;
 	}
 
+	bool ProcessMessages(int* exit_code)
+	{
+		MSG message = {};
+		while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
+		{
+			if (message.message == WM_QUIT)
+			{
+				if (exit_code)
+				{
+					*exit_code = static_cast<int>(message.wParam);
+				}
+				return false;
+			}
+
+			TranslateMessage(&message);
+			DispatchMessageW(&message);
+		}
+
+		return true;
+	}
+
 	void Destroy()
 	{
 		if (g_hwnd && IsWindow(g_hwnd))

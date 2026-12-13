@@ -1,5 +1,6 @@
 #pragma once
 #include <Windows.h>
+#include <array>
 #include <d3d11_1.h>
 #include <dxgi.h>
 #include <vector>
@@ -47,5 +48,7 @@ namespace Graphics::DirectX11
 
 	void SetSettings(const Settings& settings);
 	void Initialize(HWND hwnd);
+	HRESULT Clear(const std::array<float, 4>& color);
+	HRESULT Present();
 	void Cleanup();
 }

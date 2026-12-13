@@ -8,6 +8,7 @@
 namespace IO::Window
 {
     HRESULT Create(HINSTANCE h_instance, LPCWSTR class_name, HICON h_icon, LPCWSTR window_title, int width, int height, bool maximized);
+    bool ProcessMessages(int* exit_code = nullptr);
     void Destroy();
     HWND GetHandle();
     void SetRawKeyCallback(Utils::Delegate<void(uint16_t scancode, bool is_e0, bool is_down)> callback);

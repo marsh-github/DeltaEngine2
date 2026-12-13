@@ -7,6 +7,16 @@ namespace Graphics::Vulkan
 
 	}
 
+	HRESULT Clear(const std::array<float, 4>&)
+	{
+		return E_NOTIMPL;
+	}
+
+	HRESULT Present()
+	{
+		return E_NOTIMPL;
+	}
+
 	void Cleanup()
 	{
 

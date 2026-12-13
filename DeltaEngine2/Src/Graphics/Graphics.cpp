@@ -118,6 +118,82 @@ namespace Graphics
 		Utils::QuickExit();
 	}
 
+	HRESULT Clear(const std::array<float, 4>& color)
+	{
+		switch (g_graphics_api)
+		{
+		case API::DirectX11:
+			return DirectX11::Clear(color);
+		case API::OpenGL:
+			return OpenGL::Clear(color);
+		case API::Vulkan:
+			return Vulkan::Clear(color);
+		default:
+			return E_HANDLE;
+		}
+	}
+
+	HRESULT Present()
+	{
+		switch (g_graphics_api)
+		{
+		case API::DirectX11:
+			return DirectX11::Present();
+		case API::OpenGL:
+			return OpenGL::Present();
+		case API::Vulkan:
+			return Vulkan::Present();
+		default:
+			return E_HANDLE;
+		}
+	}
+
+	int Run(const LoopSettings& settings)
+	{
+		if (!IO::Window::GetHandle() || !IsWindow(IO::Window::GetHandle()))
+		{
+			Logs::Error(L"Cannot run the graphics loop without a valid window.");
+			return 1;
+		}
+
+		SetFpsCap(settings.fps_cap);
+		Clock::time_point previous_frame_time = Clock::now();
+		int exit_code = 0;
+
+		while (IO::Window::ProcessMessages(&exit_code))
+		{
+			const Clock::time_point frame_start = Clock::now();
+			const double delta_time = std::chrono::duration<double>(frame_start - previous_frame_time).count();
+			previous_frame_time = frame_start;
+
+			settings.on_update.Invoke(delta_time);
+			if (!IO::Window::ProcessMessages(&exit_code))
+			{
+				return exit_code;
+			}
+
+			HRESULT result = Clear(settings.clear_color);
+			if (FAILED(result))
+			{
+				Logs::Error(L"Failed to clear the graphics frame.", static_cast<DWORD>(result));
+				return 1;
+			}
+
+			settings.on_render.Invoke(delta_time);
+
+			result = Present();
+			if (FAILED(result))
+			{
+				Logs::Error(L"Failed to present the graphics frame.", static_cast<DWORD>(result));
+				return 1;
+			}
+
+			WaitForFpsCap();
+		}
+
+		return exit_code;
+	}
+
 	void SetFpsCap(unsigned int fps_cap)
 	{
 		Clock::duration frame_interval = Clock::duration::zero();

@@ -40,12 +40,12 @@ int main()
 
 	Graphics::Initialize();
 
+	const int exit_code = Graphics::Run();
 	Utils::Cleanup();
-	return 0;
+	return exit_code;
 }
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, PSTR, int)
 {
-	main();
-	return 0;
+	return main();
 }
