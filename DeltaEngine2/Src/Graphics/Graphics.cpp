@@ -17,14 +17,19 @@ namespace
 	Graphics::API g_graphics_api;
 	Clock::duration g_frame_interval = Clock::duration::zero();
 	Clock::time_point g_next_frame_time = Clock::now();
+	Graphics::QualitySettings g_quality_settings;
+	Clock::time_point g_quality_sample_start = Clock::now();
+	Clock::time_point g_last_quality_change = Clock::now();
+	double g_quality_frame_time_sum = 0.0;
+	unsigned int g_quality_frame_count = 0;
 	bool g_is_fullscreen = false;
 	LONG_PTR g_windowed_style = 0;
 	WINDOWPLACEMENT g_windowed_placement = { sizeof(WINDOWPLACEMENT) };
 
 	HRESULT LastErrorResult()
 	{
-		const DWORD error = GetLastError();
-		return error == ERROR_SUCCESS ? E_FAIL : HRESULT_FROM_WIN32(error);
+		const DWORD kError = GetLastError();
+		return kError == ERROR_SUCCESS ? E_FAIL : HRESULT_FROM_WIN32(kError);
 	}
 
 	HRESULT SetWindowStyle(HWND hwnd, LONG_PTR style)
@@ -32,10 +37,10 @@ namespace
 		SetLastError(ERROR_SUCCESS);
 		if (SetWindowLongPtrW(hwnd, GWL_STYLE, style) == 0)
 		{
-			const DWORD error = GetLastError();
-			if (error != ERROR_SUCCESS)
+			const DWORD kError = GetLastError();
+			if (kError != ERROR_SUCCESS)
 			{
-				return HRESULT_FROM_WIN32(error);
+				return HRESULT_FROM_WIN32(kError);
 			}
 		}
 		return S_OK;
@@ -69,9 +74,9 @@ namespace
 				return false;
 			}
 		}
-		catch (const std::exception& e)
+		catch (const std::exception& kException)
 		{
-			Logs::Error(L"Failed to initialize graphics API: " + std::wstring(e.what(), e.what() + strlen(e.what())));
+			Logs::Error(L"Failed to initialize graphics API: " + std::wstring(kException.what(), kException.what() + strlen(kException.what())));
 			return false;
 		}
 	}
@@ -84,15 +89,68 @@ namespace
 
 		return { Graphics::API::DirectX11, Graphics::API::Vulkan, Graphics::API::OpenGL };
 	}
+
+	void ResetQualitySampling()
+	{
+		g_quality_sample_start = Clock::now();
+		g_last_quality_change = g_quality_sample_start;
+		g_quality_frame_time_sum = 0.0;
+		g_quality_frame_count = 0;
+	}
+
+	void UpdateAutomaticQuality(Clock::time_point frame_start, Clock::duration frame_work_time)
+	{
+		if (g_quality_settings.mode != Graphics::QualityMode::Automatic)
+		{
+			return;
+		}
+
+		g_quality_frame_time_sum += std::chrono::duration<double>(frame_work_time).count();
+		++g_quality_frame_count;
+
+		const Clock::time_point kNow = Clock::now();
+		if (kNow - g_quality_sample_start < std::chrono::seconds(1))
+		{
+			return;
+		}
+
+		const double kAverageFrameTime = g_quality_frame_count > 0 ? g_quality_frame_time_sum / g_quality_frame_count : 0.0;
+		g_quality_sample_start = frame_start;
+		g_quality_frame_time_sum = 0.0;
+		g_quality_frame_count = 0;
+
+		if (kNow - g_last_quality_change < std::chrono::seconds(1))
+		{
+			return;
+		}
+
+		const double kTargetFrameTime = 1.0 / g_quality_settings.target_fps;
+		unsigned int new_level = g_quality_settings.level;
+		if (kAverageFrameTime > kTargetFrameTime * 1.05 && new_level > Graphics::kMinimumGraphicsLevel)
+		{
+			--new_level;
+		}
+		else if (kAverageFrameTime < kTargetFrameTime * 0.75 && new_level < Graphics::kMaximumGraphicsLevel)
+		{
+			++new_level;
+		}
+
+		if (new_level != g_quality_settings.level)
+		{
+			g_quality_settings.level = new_level;
+			g_last_quality_change = kNow;
+			g_quality_settings.on_level_changed.Invoke(new_level);
+		}
+	}
 }
 
 namespace Graphics
 {
-	void Initialize(std::optional<API> api)
+	void Initialize(const std::optional<API> kAPI)
 	{
-		if (api.has_value())
+		if (kAPI.has_value())
 		{
-			if (!TryInitializeAPI(api.value()))
+			if (!TryInitializeAPI(kAPI.value()))
 			{
 				Logs::Error(L"Failed to initialize the requested graphics API.");
 				Utils::QuickExit();
@@ -101,14 +159,14 @@ namespace Graphics
 		}
 
 		std::vector<API> fallback_order = GetFallbackOrder();
-		for (const auto& fallback_api : fallback_order)
+		for (const auto& kFallbackApi : fallback_order)
 		{
-			if (api.has_value() && api.value() == fallback_api)
+			if (kAPI.has_value() && kAPI.value() == kFallbackApi)
 			{
 				continue;
 			}
 
-			if (TryInitializeAPI(fallback_api))
+			if (TryInitializeAPI(kFallbackApi))
 			{
 				return;
 			}
@@ -118,16 +176,16 @@ namespace Graphics
 		Utils::QuickExit();
 	}
 
-	HRESULT Clear(const std::array<float, 4>& color)
+	HRESULT Clear(const std::array<float, 4>& kColor)
 	{
 		switch (g_graphics_api)
 		{
 		case API::DirectX11:
-			return DirectX11::Clear(color);
+			return DirectX11::Clear(kColor);
 		case API::OpenGL:
-			return OpenGL::Clear(color);
+			return OpenGL::Clear(kColor);
 		case API::Vulkan:
-			return Vulkan::Clear(color);
+			return Vulkan::Clear(kColor);
 		default:
 			return E_HANDLE;
 		}
@@ -148,7 +206,7 @@ namespace Graphics
 		}
 	}
 
-	int Run(const LoopSettings& settings)
+	int Run(const LoopSettings& kSettings)
 	{
 		if (!IO::Window::GetHandle() || !IsWindow(IO::Window::GetHandle()))
 		{
@@ -156,30 +214,52 @@ namespace Graphics
 			return 1;
 		}
 
-		SetFpsCap(settings.fps_cap);
+		if (kSettings.quality.mode != QualityMode::Manual && kSettings.quality.mode != QualityMode::Automatic)
+		{
+			Logs::Error(L"Graphics quality mode is invalid.");
+			return 1;
+		}
+
+		if (kSettings.quality.level < kMinimumGraphicsLevel || kSettings.quality.level > kMaximumGraphicsLevel)
+		{
+			Logs::Error(L"Graphics quality level must be between 1 and 10.");
+			return 1;
+		}
+
+		if (kSettings.quality.target_fps == 0)
+		{
+			Logs::Error(L"Automatic graphics quality requires a target FPS greater than zero.");
+			return 1;
+		}
+
+		g_quality_settings = kSettings.quality;
+		ResetQualitySampling();
+		g_quality_settings.on_level_changed.Invoke(g_quality_settings.level);
+		SetFpsCap(kSettings.fps_cap);
+
 		Clock::time_point previous_frame_time = Clock::now();
 		int exit_code = 0;
 
 		while (IO::Window::ProcessMessages(&exit_code))
 		{
-			const Clock::time_point frame_start = Clock::now();
-			const double delta_time = std::chrono::duration<double>(frame_start - previous_frame_time).count();
-			previous_frame_time = frame_start;
+			const Clock::time_point kFrameStart = Clock::now();
+			const double kDeltaTime = std::chrono::duration<double>(kFrameStart - previous_frame_time).count();
+			previous_frame_time = kFrameStart;
 
-			settings.on_update.Invoke(delta_time);
+			kSettings.on_update.Invoke(kDeltaTime);
 			if (!IO::Window::ProcessMessages(&exit_code))
 			{
 				return exit_code;
 			}
 
-			HRESULT result = Clear(settings.clear_color);
+			HRESULT result = Clear(kSettings.clear_color);
 			if (FAILED(result))
 			{
 				Logs::Error(L"Failed to clear the graphics frame.", static_cast<DWORD>(result));
 				return 1;
 			}
 
-			settings.on_render.Invoke(delta_time);
+			kSettings.on_render.Invoke(kDeltaTime);
 
 			result = Present();
 			if (FAILED(result))
@@ -188,18 +268,19 @@ namespace Graphics
 				return 1;
 			}
 
+			UpdateAutomaticQuality(kFrameStart, Clock::now() - kFrameStart);
 			WaitForFpsCap();
 		}
 
 		return exit_code;
 	}
 
-	void SetFpsCap(unsigned int fps_cap)
+	void SetFpsCap(const unsigned int kFpsCap)
 	{
 		Clock::duration frame_interval = Clock::duration::zero();
-		if (fps_cap > 0)
+		if (kFpsCap > 0)
 		{
-			frame_interval = std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(1.0 / fps_cap));
+			frame_interval = std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(1.0 / kFpsCap));
 			if (frame_interval == Clock::duration::zero())
 			{
 				frame_interval = Clock::duration(1);
@@ -230,78 +311,128 @@ namespace Graphics
 		std::this_thread::sleep_until(g_next_frame_time);
 		g_next_frame_time += g_frame_interval;
 
-		const Clock::time_point now = Clock::now();
-		if (g_next_frame_time <= now)
+		const Clock::time_point kNow = Clock::now();
+		if (g_next_frame_time <= kNow)
 		{
-			g_next_frame_time = now + g_frame_interval;
+			g_next_frame_time = kNow + g_frame_interval;
 		}
 	}
 
-	HRESULT SetFullscreen(bool fullscreen)
+	bool SetQualityMode(const QualityMode kMode)
 	{
-		const HWND hwnd = IO::Window::GetHandle();
-		if (!hwnd || !IsWindow(hwnd))
+		if (kMode != QualityMode::Manual && kMode != QualityMode::Automatic)
+		{
+			return false;
+		}
+
+		if (g_quality_settings.mode != kMode)
+		{
+			g_quality_settings.mode = kMode;
+			ResetQualitySampling();
+		}
+		return true;
+	}
+
+	bool SetGraphicsLevel(const unsigned int kLevel)
+	{
+		if (kLevel < kMinimumGraphicsLevel || kLevel > kMaximumGraphicsLevel)
+		{
+			return false;
+		}
+
+		g_quality_settings.mode = QualityMode::Manual;
+		if (g_quality_settings.level != kLevel)
+		{
+			g_quality_settings.level = kLevel;
+			ResetQualitySampling();
+			g_quality_settings.on_level_changed.Invoke(kLevel);
+		}
+		return true;
+	}
+
+	bool SetQualityTargetFps(const unsigned int kTargetFps)
+	{
+		if (kTargetFps == 0)
+		{
+			return false;
+		}
+
+		g_quality_settings.target_fps = kTargetFps;
+		ResetQualitySampling();
+		return true;
+	}
+
+	QualityMode GetQualityMode()
+	{
+		return g_quality_settings.mode;
+	}
+
+	unsigned int GetGraphicsLevel()
+	{
+		return g_quality_settings.level;
+	}
+
+	HRESULT SetFullscreen(const bool kFullscreen)
+	{
+		const HWND kHWND = IO::Window::GetHandle();
+		if (!kHWND || !IsWindow(kHWND))
 		{
 			return E_HANDLE;
 		}
 
-		if (fullscreen == g_is_fullscreen)
+		if (kFullscreen == g_is_fullscreen)
 		{
 			return S_OK;
 		}
 
-		if (fullscreen)
+		if (kFullscreen)
 		{
 			WINDOWPLACEMENT placement = { sizeof(WINDOWPLACEMENT) };
-			if (!GetWindowPlacement(hwnd, &placement))
+			if (!GetWindowPlacement(kHWND, &placement))
 			{
 				return LastErrorResult();
 			}
 
-			const HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+			const HMONITOR kMonitor = MonitorFromWindow(kHWND, MONITOR_DEFAULTTONEAREST);
 			MONITORINFO monitor_info = { sizeof(MONITORINFO) };
-			if (!GetMonitorInfoW(monitor, &monitor_info))
+			if (!GetMonitorInfoW(kMonitor, &monitor_info))
 			{
 				return LastErrorResult();
 			}
 
-			const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
-			g_windowed_style = style;
+			const LONG_PTR kStyle = GetWindowLongPtrW(kHWND, GWL_STYLE);
+			g_windowed_style = kStyle;
 			g_windowed_placement = placement;
 
-			HRESULT result = SetWindowStyle(hwnd, (style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
+			HRESULT result = SetWindowStyle(kHWND, (kStyle & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
 			if (FAILED(result))
 			{
 				return result;
 			}
 
-			if (!SetWindowPos(hwnd, HWND_TOP, monitor_info.rcMonitor.left, monitor_info.rcMonitor.top,
-				monitor_info.rcMonitor.right - monitor_info.rcMonitor.left,
-				monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top,
-				SWP_FRAMECHANGED | SWP_NOOWNERZORDER))
+			if (!SetWindowPos(kHWND, HWND_TOP, monitor_info.rcMonitor.left, monitor_info.rcMonitor.top, monitor_info.rcMonitor.right - monitor_info.rcMonitor.left, monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top, SWP_FRAMECHANGED | SWP_NOOWNERZORDER))
 			{
-				const HRESULT position_result = LastErrorResult();
-				SetWindowStyle(hwnd, style);
-				return position_result;
+				const HRESULT kPositionResult = LastErrorResult();
+				SetWindowStyle(kHWND, kStyle);
+				return kPositionResult;
 			}
 
 			g_is_fullscreen = true;
 			return S_OK;
 		}
 
-		HRESULT result = SetWindowStyle(hwnd, g_windowed_style);
+		HRESULT result = SetWindowStyle(kHWND, g_windowed_style);
 		if (FAILED(result))
 		{
 			return result;
 		}
 
-		if (!SetWindowPlacement(hwnd, &g_windowed_placement))
+		if (!SetWindowPlacement(kHWND, &g_windowed_placement))
 		{
 			return LastErrorResult();
 		}
 
-		if (!SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
-			SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED))
+		if (!SetWindowPos(kHWND, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED))
 		{
 			return LastErrorResult();
 		}

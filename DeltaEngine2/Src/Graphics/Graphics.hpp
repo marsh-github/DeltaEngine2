@@ -14,12 +14,30 @@ namespace Graphics
 		Vulkan
 	};
 
+	enum class QualityMode
+	{
+		Manual,
+		Automatic
+	};
+
+	inline constexpr unsigned int kMinimumGraphicsLevel = 1;
+	inline constexpr unsigned int kMaximumGraphicsLevel = 10;
+
+	struct QualitySettings
+	{
+		QualityMode mode = QualityMode::Manual;
+		unsigned int level = kMaximumGraphicsLevel;
+		unsigned int target_fps = 60;
+		Utils::Delegate<void(unsigned int)> on_level_changed = {};
+	};
+
 	struct LoopSettings
 	{
 		unsigned int fps_cap = 0;
 		std::array<float, 4> clear_color = { 0.0f, 0.0f, 0.0f, 1.0f };
 		Utils::Delegate<void(double)> on_update = {};
 		Utils::Delegate<void(double)> on_render = {};
+		QualitySettings quality = {};
 	};
 
 	void Initialize(std::optional<API> api = std::nullopt);
@@ -29,5 +47,10 @@ namespace Graphics
 	HRESULT SetFullscreen(bool fullscreen);
 	void SetFpsCap(unsigned int fps_cap);
 	void WaitForFpsCap();
+	bool SetQualityMode(QualityMode mode);
+	bool SetGraphicsLevel(unsigned int level);
+	bool SetQualityTargetFps(unsigned int target_fps);
+	QualityMode GetQualityMode();
+	unsigned int GetGraphicsLevel();
 	void Cleanup();
 }

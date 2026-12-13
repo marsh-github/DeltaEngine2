@@ -170,6 +170,12 @@
   <ItemGroup>
     <ResourceCompile Include="Resource.rc" />
   </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Src\Graphics\Shaders\2DFragment.hlsl" />
+    <FxCompile Include="Src\Graphics\Shaders\2DVertex.hlsl" />
+    <FxCompile Include="Src\Graphics\Shaders\3DFragment.hlsl" />
+    <FxCompile Include="Src\Graphics\Shaders\3DVertex.hlsl" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

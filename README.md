@@ -11,22 +11,23 @@ It utilizes multiple modern libraries and APIs to provide a high-performance, im
 # Stack
 DeltaEngine2 uses a modern software stack to provide a high-performance, immersive experience on Windows. Here's what was used:
 
-| Component   | Purpose                 |
-|-------------|-------------------------|
-| Win32 API   | Windowing/Input         |
-| DirectX 11  | Graphics                |
-| DirectXMath | High-Speed Math Library |
-| XAudio2     | Audio                   |
+| Component                     | Purpose                 |
+|-------------------------------|-------------------------|
+| Win32 API                     | Windowing/Input         |
+| DX11, DXGI, DXC, SPIRV-Cross  | Graphics                |
+| DirectXMath                   | High-Speed Math Library |
+| XAudio2                       | Audio                   |
 
 # Features
 
 - Graphics Engine
 - Physics Engine
+- Cross-platform Blinn-Phong 3D Shader Program
+- Cross-platform Unlit SDF + MSDF 2D Shader Program (for UI)
 
 # Future
-In the future, I'd like to implement a shader compilation pipeline that uses DXC to compile HLSL code to SPIR-V, then use SPIRV-Cross to transpile to MSL and GLSL.
 
-I'd also like to improve cross-platform compatability by introducing this software stack:
+I'd like to improve cross-platform compatability by introducing this software stack:
 
 | OS      | Windowing/Input | Graphics (Main / Backup)      | High-Speed Math           | Audio     |
 |---------|-----------------|-------------------------------|---------------------------|-----------|
