@@ -1,4 +1,6 @@
+#ifdef __spirv__
 [[vk::binding(0, 0)]]
+#endif
 cbuffer PerFrame
 {
     float4x4 view_proj;
@@ -12,7 +14,9 @@ cbuffer PerFrame
     float pad0;
 };
 
+#ifdef __spirv__
 [[vk::binding(1, 0)]]
+#endif
 cbuffer PerObject
 {
     float4x4 world;
@@ -31,16 +35,22 @@ struct Light
     float4 params;
 };
 
+#ifdef __spirv__
 [[vk::binding(2, 0)]]
+#endif
 cbuffer Lights
 {
     Light lights[32];
 };
 
+#ifdef __spirv__
 [[vk::binding(3, 0)]]
+#endif
 Texture2D<float4> albedo_texture;
 
+#ifdef __spirv__
 [[vk::binding(4, 0)]]
+#endif
 SamplerState albedo_sampler;
 
 struct PSInput

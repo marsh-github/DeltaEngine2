@@ -1,4 +1,6 @@
+#ifdef __spirv__
 [[vk::binding(0, 0)]]
+#endif
 cbuffer PerFrame
 {
     float4x4 view_proj;
@@ -12,7 +14,9 @@ cbuffer PerFrame
     float pad0;
 };
 
+#ifdef __spirv__
 [[vk::binding(1, 0)]]
+#endif
 cbuffer PerObject
 {
     float4x4 world;

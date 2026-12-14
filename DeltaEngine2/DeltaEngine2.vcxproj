@@ -88,6 +88,9 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>python "$(ProjectDir)pack_shaders.py" "$(IntDir)Shaders" "$(OutDir)Assets\Shaders"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -106,6 +109,9 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>python "$(ProjectDir)pack_shaders.py" "$(IntDir)Shaders" "$(OutDir)Assets\Shaders"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -122,6 +128,9 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>python "$(ProjectDir)pack_shaders.py" "$(IntDir)Shaders" "$(OutDir)Assets\Shaders"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -140,6 +149,9 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>python "$(ProjectDir)pack_shaders.py" "$(IntDir)Shaders" "$(OutDir)Assets\Shaders"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Src\Exceptions\Exceptions.cpp" />
@@ -176,48 +188,67 @@
   <ItemGroup>
     <CustomBuild Include="Src\Graphics\Shaders\2DFragment.hlsl">
       <FileType>Document</FileType>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
     </CustomBuild>
     <CustomBuild Include="Src\Graphics\Shaders\2DVertex.hlsl">
       <FileType>Document</FileType>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
     </CustomBuild>
     <CustomBuild Include="Src\Graphics\Shaders\3DFragment.hlsl">
       <FileType>Document</FileType>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
     </CustomBuild>
     <CustomBuild Include="Src\Graphics\Shaders\3DVertex.hlsl">
       <FileType>Document</FileType>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)Assets\Shaders\%(Filename).spv</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)Assets\Shaders\%(Filename).spv" "%(FullPath)"</Command>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
     </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="pack_shaders.py" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

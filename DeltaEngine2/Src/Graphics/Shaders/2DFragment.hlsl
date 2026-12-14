@@ -1,13 +1,19 @@
+#ifdef __spirv__
 [[vk::binding(0, 0)]]
+#endif
 cbuffer UiConstants
 {
     float4x4 ortho_proj;
 };
 
+#ifdef __spirv__
 [[vk::binding(1, 0)]]
+#endif
 Texture2D<float4> ui_texture;
 
+#ifdef __spirv__
 [[vk::binding(2, 0)]]
+#endif
 SamplerState ui_sampler;
 
 struct PSInput

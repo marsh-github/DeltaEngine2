@@ -1,4 +1,6 @@
+#ifdef __spirv__
 [[vk::binding(0, 0)]]
+#endif
 cbuffer UiConstants
 {
     float4x4 ortho_proj;

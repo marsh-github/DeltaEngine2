@@ -100,4 +100,7 @@
     <CustomBuild Include="Src\Graphics\Shaders\2DVertex.hlsl" />
     <CustomBuild Include="Src\Graphics\Shaders\3DVertex.hlsl" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="pack_shaders.py" />
+  </ItemGroup>
 </Project>
