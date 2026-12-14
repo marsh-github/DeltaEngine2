@@ -48,6 +48,9 @@ namespace Graphics::DirectX11
 
 	void SetSettings(const Settings& settings);
 	void Initialize(HWND hwnd);
+	HRESULT Resize(uint32_t width, uint32_t height);
+	HRESULT Use3DShaders();
+	HRESULT Use2DShaders();
 	HRESULT Clear(const std::array<float, 4>& color);
 	HRESULT Present();
 	void Cleanup();

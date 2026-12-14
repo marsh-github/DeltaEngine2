@@ -60,6 +60,13 @@ namespace
 			case Graphics::API::DirectX11:
 				Graphics::DirectX11::Initialize(IO::Window::GetHandle());
 				g_graphics_api = Graphics::API::DirectX11;
+				IO::Window::SetResizeCallback({ nullptr, [](void*, uint32_t width, uint32_t height) -> void {
+					const HRESULT kResult = Graphics::DirectX11::Resize(width, height);
+					if (FAILED(kResult))
+					{
+						Logs::Error(L"Failed to resize the DirectX 11 back buffer.", static_cast<DWORD>(kResult));
+					}
+				} });
 				return true;
 			case Graphics::API::OpenGL:
 				Graphics::OpenGL::Initialize();
