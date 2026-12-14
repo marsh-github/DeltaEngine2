@@ -95,9 +95,9 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Src\Graphics\Shaders\2DVertex.hlsl" />
-    <FxCompile Include="Src\Graphics\Shaders\2DFragment.hlsl" />
-    <FxCompile Include="Src\Graphics\Shaders\3DFragment.hlsl" />
-    <FxCompile Include="Src\Graphics\Shaders\3DVertex.hlsl" />
+    <CustomBuild Include="Src\Graphics\Shaders\2DFragment.hlsl" />
+    <CustomBuild Include="Src\Graphics\Shaders\3DFragment.hlsl" />
+    <CustomBuild Include="Src\Graphics\Shaders\2DVertex.hlsl" />
+    <CustomBuild Include="Src\Graphics\Shaders\3DVertex.hlsl" />
   </ItemGroup>
 </Project>

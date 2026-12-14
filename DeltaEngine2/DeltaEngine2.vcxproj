@@ -70,6 +70,9 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="Vcpkg">
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -171,10 +174,50 @@
     <ResourceCompile Include="Resource.rc" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Src\Graphics\Shaders\2DFragment.hlsl" />
-    <FxCompile Include="Src\Graphics\Shaders\2DVertex.hlsl" />
-    <FxCompile Include="Src\Graphics\Shaders\3DFragment.hlsl" />
-    <FxCompile Include="Src\Graphics\Shaders\3DVertex.hlsl" />
+    <CustomBuild Include="Src\Graphics\Shaders\2DFragment.hlsl">
+      <FileType>Document</FileType>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(Filename).spv</Outputs>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+    </CustomBuild>
+    <CustomBuild Include="Src\Graphics\Shaders\2DVertex.hlsl">
+      <FileType>Document</FileType>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(Filename).spv</Outputs>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+    </CustomBuild>
+    <CustomBuild Include="Src\Graphics\Shaders\3DFragment.hlsl">
+      <FileType>Document</FileType>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(Filename).spv</Outputs>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+    </CustomBuild>
+    <CustomBuild Include="Src\Graphics\Shaders\3DVertex.hlsl">
+      <FileType>Document</FileType>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)%(Filename).spv</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)%(Filename).spv</Outputs>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(OutDir)%(Filename).spv" "%(FullPath)"</Command>
+    </CustomBuild>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -15,9 +15,9 @@ namespace
 	using Clock = std::chrono::steady_clock;
 
 	Graphics::API g_graphics_api;
+	Graphics::QualitySettings g_quality_settings;
 	Clock::duration g_frame_interval = Clock::duration::zero();
 	Clock::time_point g_next_frame_time = Clock::now();
-	Graphics::QualitySettings g_quality_settings;
 	Clock::time_point g_quality_sample_start = Clock::now();
 	Clock::time_point g_last_quality_change = Clock::now();
 	double g_quality_frame_time_sum = 0.0;

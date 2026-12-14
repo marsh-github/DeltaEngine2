@@ -79,8 +79,8 @@ float4 PSMain(PSInput input) : SV_Target0
     float3 view_direction = SafeNormalize(camera_position - input.world_position);
 
     float3 lighting = albedo.rgb * ambient_color * ambient_intensity;
-    float3 sun_direction = SafeNormalize(sun_direction);
-    lighting += EvaluateBlinnPhong(albedo.rgb, normal, view_direction, sun_direction, sun_color * sun_intensity, shininess, specular_strength);
+    float3 normalized_sun_direction = SafeNormalize(sun_direction);
+    lighting += EvaluateBlinnPhong(albedo.rgb, normal, view_direction, normalized_sun_direction, sun_color * sun_intensity, shininess, specular_strength);
 
     uint light_count = min(active_light_count, 32u);
     for (uint i = 0u; i < light_count; ++i)
