@@ -190,63 +190,79 @@
   <ItemGroup>
     <CustomBuild Include="Src\Graphics\Shaders\2DFragment.hlsl">
       <FileType>Document</FileType>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc;$(IntDir)Shaders\%(Filename)_ps.frag</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc;$(IntDir)Shaders\%(Filename)_ps.frag</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc;$(IntDir)Shaders\%(Filename)_ps.frag</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc;$(IntDir)Shaders\%(Filename)_ps.frag</Outputs>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
-fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_ps.spv" --output "$(IntDir)Shaders\%(Filename)_ps.frag"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
-fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_ps.spv" --output "$(IntDir)Shaders\%(Filename)_ps.frag"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
-fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_ps.spv" --output "$(IntDir)Shaders\%(Filename)_ps.frag"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
-fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_ps.spv" --output "$(IntDir)Shaders\%(Filename)_ps.frag"</Command>
     </CustomBuild>
     <CustomBuild Include="Src\Graphics\Shaders\2DVertex.hlsl">
       <FileType>Document</FileType>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc;$(IntDir)Shaders\%(Filename)_vs.vert</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc;$(IntDir)Shaders\%(Filename)_vs.vert</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc;$(IntDir)Shaders\%(Filename)_vs.vert</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc;$(IntDir)Shaders\%(Filename)_vs.vert</Outputs>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
-fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_vs.spv" --output "$(IntDir)Shaders\%(Filename)_vs.vert"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
-fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_vs.spv" --output "$(IntDir)Shaders\%(Filename)_vs.vert"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
-fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_vs.spv" --output "$(IntDir)Shaders\%(Filename)_vs.vert"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
-fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_vs.spv" --output "$(IntDir)Shaders\%(Filename)_vs.vert"</Command>
     </CustomBuild>
     <CustomBuild Include="Src\Graphics\Shaders\3DFragment.hlsl">
       <FileType>Document</FileType>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc;$(IntDir)Shaders\%(Filename)_ps.frag</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc;$(IntDir)Shaders\%(Filename)_ps.frag</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc;$(IntDir)Shaders\%(Filename)_ps.frag</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_ps.spv;$(IntDir)Shaders\%(Filename)_ps.dxbc;$(IntDir)Shaders\%(Filename)_ps.frag</Outputs>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
-fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_ps.spv" --output "$(IntDir)Shaders\%(Filename)_ps.frag"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
-fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_ps.spv" --output "$(IntDir)Shaders\%(Filename)_ps.frag"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
-fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_ps.spv" --output "$(IntDir)Shaders\%(Filename)_ps.frag"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T ps_6_0 -E PSMain -Fo "$(IntDir)Shaders\%(Filename)_ps.spv" "%(FullPath)"
-fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T ps_5_0 /E PSMain /Fo "$(IntDir)Shaders\%(Filename)_ps.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_ps.spv" --output "$(IntDir)Shaders\%(Filename)_ps.frag"</Command>
     </CustomBuild>
     <CustomBuild Include="Src\Graphics\Shaders\3DVertex.hlsl">
       <FileType>Document</FileType>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc;$(IntDir)Shaders\%(Filename)_vs.vert</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc;$(IntDir)Shaders\%(Filename)_vs.vert</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc;$(IntDir)Shaders\%(Filename)_vs.vert</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)Shaders\%(Filename)_vs.spv;$(IntDir)Shaders\%(Filename)_vs.dxbc;$(IntDir)Shaders\%(Filename)_vs.vert</Outputs>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
-fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_vs.spv" --output "$(IntDir)Shaders\%(Filename)_vs.vert"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
-fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_vs.spv" --output "$(IntDir)Shaders\%(Filename)_vs.vert"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
-fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_vs.spv" --output "$(IntDir)Shaders\%(Filename)_vs.vert"</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\directx-dxc\dxc.exe" -spirv -T vs_6_0 -E VSMain -Fo "$(IntDir)Shaders\%(Filename)_vs.spv" "%(FullPath)"
-fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"</Command>
+fxc.exe /nologo /T vs_5_0 /E VSMain /Fo "$(IntDir)Shaders\%(Filename)_vs.dxbc" "%(FullPath)"
+"$(VcpkgManifestRoot)\vcpkg_installed\x64-windows\x64-windows\tools\spirv-cross\spirv-cross.exe" --version 450 --no-es "$(IntDir)Shaders\%(Filename)_vs.spv" --output "$(IntDir)Shaders\%(Filename)_vs.vert"</Command>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>

@@ -2,8 +2,8 @@ import sys
 import struct
 from pathlib import Path
 
-def pack_shaders(input_dir: Path, extension: str, output_file: Path):
-    files = sorted(input_dir.glob(f"*{extension}"))
+def pack_shaders(input_dir: Path, extensions: list[str], output_file: Path):
+    files = sorted(f for ext in extensions for f in input_dir.glob(f"*{ext}"))
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_file, "wb") as out:
@@ -25,5 +25,6 @@ if __name__ == "__main__":
     int_shader_dir = Path(sys.argv[1])
     out_asset_dir = Path(sys.argv[2])
 
-    pack_shaders(int_shader_dir, ".spv", out_asset_dir / "shaders_vulkan.pack")
-    pack_shaders(int_shader_dir, ".dxbc", out_asset_dir / "shaders_d3d11.pack")
+    pack_shaders(int_shader_dir, [".spv"], out_asset_dir / "shaders_vulkan.pack")
+    pack_shaders(int_shader_dir, [".dxbc"], out_asset_dir / "shaders_d3d11.pack")
+    pack_shaders(int_shader_dir, [".vert", ".frag"], out_asset_dir / "shaders_opengl.pack")
