@@ -43,11 +43,8 @@ namespace Graphics
 
 	void Initialize(std::optional<API> api = std::nullopt);
 	int Run(const LoopSettings& settings = {});
-	HRESULT Clear(const std::array<float, 4>& color);
-	HRESULT Present();
 	HRESULT SetFullscreen(bool fullscreen);
 	void SetFpsCap(unsigned int fps_cap);
-	void WaitForFpsCap();
 	bool SetQualityMode(QualityMode mode);
 	bool SetGraphicsLevel(unsigned int level);
 	bool SetQualityTargetFps(unsigned int target_fps);

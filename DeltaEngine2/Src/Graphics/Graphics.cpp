@@ -150,6 +150,23 @@ namespace
 		}
 	}
 
+	void WaitForFpsCap()
+	{
+		if (g_frame_interval == Clock::duration::zero())
+		{
+			return;
+		}
+
+		std::this_thread::sleep_until(g_next_frame_time);
+		g_next_frame_time += g_frame_interval;
+
+		const Clock::time_point kNow = Clock::now();
+		if (g_next_frame_time <= kNow)
+		{
+			g_next_frame_time = kNow + g_frame_interval;
+		}
+	}
+
 	HRESULT Use3DShaders()
 	{
 		switch (g_graphics_api)
@@ -175,6 +192,36 @@ namespace
 			return Graphics::OpenGL::Use2DShaders();
 		case Graphics::API::Vulkan:
 			return Graphics::Vulkan::Use2DShaders();
+		default:
+			return E_HANDLE;
+		}
+	}
+
+	HRESULT Clear(const std::array<float, 4>& kColor)
+	{
+		switch (g_graphics_api)
+		{
+		case Graphics::API::DirectX11:
+			return Graphics::DirectX11::Clear(kColor);
+		case Graphics::API::OpenGL:
+			return Graphics::OpenGL::Clear(kColor);
+		case Graphics::API::Vulkan:
+			return Graphics::Vulkan::Clear(kColor);
+		default:
+			return E_HANDLE;
+		}
+	}
+
+	HRESULT Present()
+	{
+		switch (g_graphics_api)
+		{
+		case Graphics::API::DirectX11:
+			return Graphics::DirectX11::Present();
+		case Graphics::API::OpenGL:
+			return Graphics::OpenGL::Present();
+		case Graphics::API::Vulkan:
+			return Graphics::Vulkan::Present();
 		default:
 			return E_HANDLE;
 		}
@@ -211,36 +258,6 @@ namespace Graphics
 
 		Logs::Error(L"Failed to initialize any graphics API.");
 		Utils::QuickExit();
-	}
-
-	HRESULT Clear(const std::array<float, 4>& kColor)
-	{
-		switch (g_graphics_api)
-		{
-		case API::DirectX11:
-			return DirectX11::Clear(kColor);
-		case API::OpenGL:
-			return OpenGL::Clear(kColor);
-		case API::Vulkan:
-			return Vulkan::Clear(kColor);
-		default:
-			return E_HANDLE;
-		}
-	}
-
-	HRESULT Present()
-	{
-		switch (g_graphics_api)
-		{
-		case API::DirectX11:
-			return DirectX11::Present();
-		case API::OpenGL:
-			return OpenGL::Present();
-		case API::Vulkan:
-			return Vulkan::Present();
-		default:
-			return E_HANDLE;
-		}
 	}
 
 	int Run(const LoopSettings& kSettings)
@@ -352,23 +369,6 @@ namespace Graphics
 		default:
 			Logs::Error(L"Unknown graphics API.");
 			return;
-		}
-	}
-
-	void WaitForFpsCap()
-	{
-		if (g_frame_interval == Clock::duration::zero())
-		{
-			return;
-		}
-
-		std::this_thread::sleep_until(g_next_frame_time);
-		g_next_frame_time += g_frame_interval;
-
-		const Clock::time_point kNow = Clock::now();
-		if (g_next_frame_time <= kNow)
-		{
-			g_next_frame_time = kNow + g_frame_interval;
 		}
 	}
 
