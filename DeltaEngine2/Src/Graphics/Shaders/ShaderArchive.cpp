@@ -116,6 +116,17 @@ namespace Graphics::Shaders
 		return contents.subspan(entry->second.offset, entry->second.size);
 	}
 
+	std::string GetShaderText(std::span<const std::byte> contents, const ShaderIndex& index, std::string_view name)
+	{
+		const std::span<const std::byte> shader = GetShader(contents, index, name);
+		if (shader.empty())
+		{
+			return {};
+		}
+
+		return std::string(reinterpret_cast<const char*>(shader.data()), shader.size());
+	}
+
 	bool ContainsShader(const ShaderIndex& index, std::string_view name)
 	{
 		return index.find(name) != index.end();
