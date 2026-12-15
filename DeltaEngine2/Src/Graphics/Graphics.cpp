@@ -266,7 +266,33 @@ namespace Graphics
 				return 1;
 			}
 
+			if (g_graphics_api == API::DirectX11)
+			{
+				result = DirectX11::Use3DShaders();
+				if (FAILED(result))
+				{
+					Logs::Error(L"Failed to set the DirectX 11 3D render state.", static_cast<DWORD>(result));
+					return 1;
+				}
+			}
 			kSettings.on_render.Invoke(kDeltaTime);
+
+			if (kSettings.on_render_2d.fn)
+			{
+				if (g_graphics_api != API::DirectX11)
+				{
+					Logs::Error(L"The 2D UI render pass is only supported by DirectX 11.");
+					return 1;
+				}
+
+				result = DirectX11::Use2DShaders();
+				if (FAILED(result))
+				{
+					Logs::Error(L"Failed to set the DirectX 11 2D UI render state.", static_cast<DWORD>(result));
+					return 1;
+				}
+				kSettings.on_render_2d.Invoke(kDeltaTime);
+			}
 
 			result = Present();
 			if (FAILED(result))

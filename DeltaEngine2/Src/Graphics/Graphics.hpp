@@ -38,6 +38,7 @@ namespace Graphics
 		Utils::Delegate<void(double)> on_update = {};
 		Utils::Delegate<void(double)> on_render = {};
 		QualitySettings quality = {};
+		Utils::Delegate<void(double)> on_render_2d = {};
 	};
 
 	void Initialize(std::optional<API> api = std::nullopt);
