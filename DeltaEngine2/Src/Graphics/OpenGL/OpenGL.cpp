@@ -4,7 +4,17 @@ namespace Graphics::OpenGL
 {
 	void Initialize()
 	{
-		
+
+	}
+
+	HRESULT Use3DShaders()
+	{
+		return E_NOTIMPL;
+	}
+
+	HRESULT Use2DShaders()
+	{
+		return E_NOTIMPL;
 	}
 
 	HRESULT Clear(const std::array<float, 4>&)

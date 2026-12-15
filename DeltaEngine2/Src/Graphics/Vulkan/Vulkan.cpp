@@ -7,6 +7,16 @@ namespace Graphics::Vulkan
 
 	}
 
+	HRESULT Use3DShaders()
+	{
+		return E_NOTIMPL;
+	}
+
+	HRESULT Use2DShaders()
+	{
+		return E_NOTIMPL;
+	}
+
 	HRESULT Clear(const std::array<float, 4>&)
 	{
 		return E_NOTIMPL;
